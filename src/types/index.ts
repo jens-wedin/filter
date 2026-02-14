@@ -1,5 +1,5 @@
 // Core filter types
-export type FilterType = 'pixelation' | 'rotation' | 'blur' | 'mask' | 'dither' | 'contrast' | 'luminance' | 'colorSplash' | 'blackAndWhite';
+export type FilterType = 'pixelation' | 'rotation' | 'blur' | 'mask' | 'dither' | 'contrast' | 'luminance' | 'colorSplash' | 'blackAndWhite' | 'vignette';
 
 // Filter parameter types for each filter
 export interface PixelationParams {
@@ -46,6 +46,12 @@ export interface BlackAndWhiteParams {
   threshold: number; // 0-255 (for threshold mode)
 }
 
+export interface VignetteParams {
+  intensity: number; // 0-100 (darkness of edges)
+  radius: number; // 0-100 (where darkening starts, 0=center, 100=edge)
+  softness: number; // 0-100 (transition smoothness)
+}
+
 // Discriminated union for type-safe filter parameters
 export type FilterParams =
   | { type: 'pixelation'; params: PixelationParams }
@@ -56,7 +62,8 @@ export type FilterParams =
   | { type: 'contrast'; params: ContrastParams }
   | { type: 'luminance'; params: LuminanceParams }
   | { type: 'colorSplash'; params: ColorSplashParams }
-  | { type: 'blackAndWhite'; params: BlackAndWhiteParams };
+  | { type: 'blackAndWhite'; params: BlackAndWhiteParams }
+  | { type: 'vignette'; params: VignetteParams };
 
 // Filter layer representation
 export interface FilterLayer {

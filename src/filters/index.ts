@@ -9,6 +9,7 @@ import { contrastFilter } from './contrast';
 import { luminanceFilter } from './luminance';
 import { colorSplashFilter } from './colorSplash';
 import { blackAndWhiteFilter } from './blackAndWhite';
+import { vignetteFilter } from './vignette';
 
 // Parameter schemas for each filter
 const pixelationSchemas: ParamSchema[] = [
@@ -175,6 +176,33 @@ const blackAndWhiteSchemas: ParamSchema[] = [
   },
 ];
 
+const vignetteSchemas: ParamSchema[] = [
+  {
+    name: 'intensity',
+    type: 'number',
+    min: 0,
+    max: 100,
+    step: 1,
+    default: 60,
+  },
+  {
+    name: 'radius',
+    type: 'number',
+    min: 0,
+    max: 100,
+    step: 1,
+    default: 50,
+  },
+  {
+    name: 'softness',
+    type: 'number',
+    min: 0,
+    max: 100,
+    step: 1,
+    default: 50,
+  },
+];
+
 // Filter configurations
 export const FILTER_CONFIGS: Record<FilterType, FilterConfig> = {
   pixelation: {
@@ -249,6 +277,14 @@ export const FILTER_CONFIGS: Record<FilterType, FilterConfig> = {
     paramSchemas: blackAndWhiteSchemas,
     filterFunction: blackAndWhiteFilter,
   },
+  vignette: {
+    type: 'vignette',
+    name: 'Vignette',
+    description: 'Darken edges while keeping center bright',
+    defaultParams: { intensity: 60, radius: 50, softness: 50 },
+    paramSchemas: vignetteSchemas,
+    filterFunction: vignetteFilter,
+  },
 };
 
 // Export individual filters
@@ -262,4 +298,5 @@ export {
   luminanceFilter,
   colorSplashFilter,
   blackAndWhiteFilter,
+  vignetteFilter,
 };
