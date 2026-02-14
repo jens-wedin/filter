@@ -5,6 +5,10 @@ import {
   BlurParams,
   MaskParams,
   DitherParams,
+  ContrastParams,
+  LuminanceParams,
+  ColorSplashParams,
+  BlackAndWhiteParams,
 } from '../types';
 
 // Filter function signature
@@ -49,4 +53,8 @@ export const DEFAULT_PARAMS: Record<FilterType, any> = {
     invert: false,
   } as MaskParams,
   dither: { levels: 8 } as DitherParams,
+  contrast: { amount: 0 } as ContrastParams,
+  luminance: { brightness: 0 } as LuminanceParams,
+  colorSplash: { hueTarget: 0, hueRange: 30, saturationThreshold: 20 } as ColorSplashParams,
+  blackAndWhite: { mode: 'luminosity', threshold: 128 } as BlackAndWhiteParams,
 };

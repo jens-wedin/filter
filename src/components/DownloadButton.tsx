@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useFilter } from '../context/FilterContext';
-import { applyFilterPipeline } from '../utils/canvas';
+import { applyFilterPipelineAsync } from '../utils/canvas';
 import { downloadCanvas, generateFilename } from '../utils/download';
 
 export function DownloadButton() {
@@ -8,15 +8,23 @@ export function DownloadButton() {
   const [format, setFormat] = useState<'png' | 'jpg'>('png');
   const [quality, setQuality] = useState(92);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState({ current: 0, total: 0, filterName: '' });
 
   const handleDownload = async () => {
     if (!state.sourceImage) return;
 
     setIsDownloading(true);
+    setDownloadProgress({ current: 0, total: 0, filterName: '' });
 
     try {
-      // Apply all filters
-      const resultCanvas = applyFilterPipeline(state.sourceImage, state.layers);
+      // Apply all filters with progress tracking
+      const resultCanvas = await applyFilterPipelineAsync(
+        state.sourceImage,
+        state.layers,
+        (current, total, filterName) => {
+          setDownloadProgress({ current, total, filterName });
+        }
+      );
 
       // Generate filename
       const filename = generateFilename('filtered-image', format);
@@ -28,6 +36,7 @@ export function DownloadButton() {
       alert('Failed to download image');
     } finally {
       setIsDownloading(false);
+      setDownloadProgress({ current: 0, total: 0, filterName: '' });
     }
   };
 
@@ -82,11 +91,26 @@ export function DownloadButton() {
         </div>
       )}
 
+      {isDownloading && downloadProgress.total > 0 && (
+        <div className="space-y-2">
+          <div className="flex justify-between text-xs text-gray-600">
+            <span>Processing: {downloadProgress.filterName}</span>
+            <span>{downloadProgress.current}/{downloadProgress.total}</span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-1.5">
+            <div
+              className="bg-green-600 h-1.5 rounded-full transition-all duration-300"
+              style={{ width: `${(downloadProgress.current / downloadProgress.total) * 100}%` }}
+            ></div>
+          </div>
+        </div>
+      )}
+
       <button
         onClick={handleDownload}
         disabled={isDisabled}
         className={`
-          w-full py-2 px-4 rounded-md font-medium
+          w-full py-2 px-4 rounded-md font-medium transition-colors
           ${
             isDisabled
               ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
@@ -94,7 +118,7 @@ export function DownloadButton() {
           }
         `}
       >
-        {isDownloading ? 'Downloading...' : 'Download Image'}
+        {isDownloading ? 'Processing...' : 'Download Image'}
       </button>
     </div>
   );

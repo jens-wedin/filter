@@ -1,5 +1,5 @@
 // Core filter types
-export type FilterType = 'pixelation' | 'rotation' | 'blur' | 'mask' | 'dither';
+export type FilterType = 'pixelation' | 'rotation' | 'blur' | 'mask' | 'dither' | 'contrast' | 'luminance' | 'colorSplash' | 'blackAndWhite';
 
 // Filter parameter types for each filter
 export interface PixelationParams {
@@ -27,13 +27,36 @@ export interface DitherParams {
   levels: number;
 }
 
+export interface ContrastParams {
+  amount: number; // -100 to 100
+}
+
+export interface LuminanceParams {
+  brightness: number; // -100 to 100
+}
+
+export interface ColorSplashParams {
+  hueTarget: number; // 0-360 (target hue to preserve)
+  hueRange: number; // 0-180 (range around target)
+  saturationThreshold: number; // 0-100 (minimum saturation to preserve)
+}
+
+export interface BlackAndWhiteParams {
+  mode: 'grayscale' | 'threshold' | 'luminosity' | 'average';
+  threshold: number; // 0-255 (for threshold mode)
+}
+
 // Discriminated union for type-safe filter parameters
 export type FilterParams =
   | { type: 'pixelation'; params: PixelationParams }
   | { type: 'rotation'; params: RotationParams }
   | { type: 'blur'; params: BlurParams }
   | { type: 'mask'; params: MaskParams }
-  | { type: 'dither'; params: DitherParams };
+  | { type: 'dither'; params: DitherParams }
+  | { type: 'contrast'; params: ContrastParams }
+  | { type: 'luminance'; params: LuminanceParams }
+  | { type: 'colorSplash'; params: ColorSplashParams }
+  | { type: 'blackAndWhite'; params: BlackAndWhiteParams };
 
 // Filter layer representation
 export interface FilterLayer {
